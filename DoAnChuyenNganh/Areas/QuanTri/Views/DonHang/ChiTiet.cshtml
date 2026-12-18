@@ -1,0 +1,89 @@
+﻿@model DonHang
+@{
+    ViewData["Title"] = "Đơn hàng #" + Model.MaDH;
+    var i = Array.IndexOf(DoAnChuyenNganh.Services.DonHangService.LuongTrangThai, Model.TrangThaiDH);
+    var ketiep = (i >= 0 && i < DoAnChuyenNganh.Services.DonHangService.LuongTrangThai.Length - 1) ? DoAnChuyenNganh.Services.DonHangService.LuongTrangThai[i + 1] : null;
+}
+<a asp-action="DanhSach">← Danh sách đơn hàng</a>
+<h2 class="my-3">Đơn hàng #@Model.MaDH <span class="badge @NhanHienThi.MauTrangThaiDH(Model.TrangThaiDH)">@NhanHienThi.TrangThaiDH(Model.TrangThaiDH)</span></h2>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <table class="table">
+            <thead class="table-light"><tr><th>Bánh</th><th>SL</th><th>Đơn giá</th><th>Lời chúc</th><th class="text-end">Thành tiền</th></tr></thead>
+            @foreach (var c in Model.ChiTietDonHang)
+            {
+                <tr><td>@c.SanPham.TenSP</td><td>@c.SoLuong</td><td>@NhanHienThi.Tien(c.DonGia)</td><td>@c.LoiChuc</td><td class="text-end">@NhanHienThi.Tien(c.DonGia * c.SoLuong)</td></tr>
+            }
+            <tr><td colspan="4">Phí giao hàng</td><td class="text-end">@NhanHienThi.Tien(Model.PhiGiaoHang)</td></tr>
+            <tr class="fw-bold"><td colspan="4">Tổng cộng</td><td class="text-end price">@NhanHienThi.Tien(Model.TongTien)</td></tr>
+        </table>
+        <div class="card">
+            <div class="card-body">
+                <p class="mb-1"><strong>Khách đặt:</strong> @Model.TaiKhoan.HoTen (@Model.TaiKhoan.Email)</p>
+                <p class="mb-1"><strong>Người nhận:</strong> @Model.HoTenNhan – @Model.SdtNhan</p>
+                <p class="mb-1"><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+                <p class="mb-1"><strong>Ngày đặt:</strong> @NhanHienThi.Ngay(Model.NgayDat)</p>
+                <p class="mb-1"><strong>Giờ cần giao:</strong> @NhanHienThi.Ngay(Model.ThoiGianNhan)</p>
+                @if (Model.NgayHoanThanh.HasValue)
+                {
+                    <p class="mb-1"><strong>Hoàn thành lúc:</strong> @NhanHienThi.Ngay(Model.NgayHoanThanh)</p>
+                }
+                @if (Model.TrangThaiDH == "DaHuy")
+                {
+                    <p class="mb-1 text-danger"><strong>Lý do hủy:</strong> @Model.LyDoHuy</p>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Tiến trình đơn</h5>
+                @if (ketiep != null)
+                {
+                    <form method="post" asp-action="ChuyenBuocTiep" asp-route-id="@Model.MaDH">
+                        <button class="btn btn-primary" type="submit">Chuyển sang: @NhanHienThi.TrangThaiDH(ketiep)</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Đơn đã ở trạng thái cuối.</p>
+                }
+            </div>
+        </div>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>Thanh toán</h5>
+                <p>@NhanHienThi.PhuongThucTT(Model.PhuongThucThanhToan) – <strong>@NhanHienThi.TrangThaiTT(Model.TrangThaiThanhToan)</strong></p>
+                @if (Model.TrangThaiThanhToan == "ChuaThanhToan" && Model.TrangThaiDH != "DaHuy")
+                {
+                    <form method="post" asp-action="ThanhToan" asp-route-id="@Model.MaDH">
+                        <input type="hidden" name="hanhDong" value="thu" />
+                        <button class="btn btn-success" type="submit">Xác nhận đã thanh toán</button>
+                    </form>
+                }
+                @if (Model.TrangThaiThanhToan == "DaThanhToan" && Model.TrangThaiDH == "DaHuy")
+                {
+                    <form method="post" asp-action="ThanhToan" asp-route-id="@Model.MaDH">
+                        <input type="hidden" name="hanhDong" value="hoantien" />
+                        <button class="btn btn-warning" type="submit">Xác nhận đã hoàn tiền</button>
+                    </form>
+                }
+            </div>
+        </div>
+        @if (Model.TrangThaiDH != "HoanThanh" && Model.TrangThaiDH != "DaHuy")
+        {
+            <div class="card">
+                <div class="card-body">
+                    <h5>Hủy đơn</h5>
+                    <form method="post" asp-action="Huy" asp-route-id="@Model.MaDH" onsubmit="return confirm('Hủy đơn này?');">
+                        <input type="text" name="lyDo" class="form-control mb-2" maxlength="255" placeholder="Lý do hủy (bắt buộc)" required />
+                        <button class="btn btn-outline-danger" type="submit">Hủy đơn hàng</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<partial name="_LichSuDon" model="Model" />

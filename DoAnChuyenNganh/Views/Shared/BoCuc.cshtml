@@ -1,0 +1,86 @@
+﻿@inject GioHangService GioHang
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tiệm Bánh Ngọt</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark shop-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold" asp-area="" asp-controller="TrangChu" asp-action="DanhSach">🎂 Tiệm Bánh Nhà Trí</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="nav">
+                <ul class="navbar-nav me-lg-2">
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="DanhSach">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="DanhSach" asp-fragment="menu">Menu bánh</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="GioiThieu">Giới thiệu</a></li>
+                    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TrangChu" asp-action="HuongDan">Hướng dẫn đặt bánh</a></li>
+                </ul>
+                <form class="d-flex mx-lg-4 my-2 my-lg-0 flex-grow-1" method="get" asp-area="" asp-controller="TrangChu" asp-action="DanhSach">
+                    <input class="form-control me-2" type="search" name="tuKhoa" placeholder="Tìm bánh theo tên..." />
+                    <button class="btn btn-light" type="submit">Tìm</button>
+                </form>
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    @if (!User.IsInRole("Admin"))
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="GioHang" asp-action="DanhSach">🛒 Giỏ hàng <span class="badge bg-warning text-dark">@GioHang.DemSoLuong()</span></a></li>
+                    }
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        if (User.IsInRole("KhachHang"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="DonHang" asp-action="DanhSach">Đơn hàng của tôi</a></li>
+                        }
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="QuanTri" asp-controller="TongQuan" asp-action="DanhSach">Trang quản trị</a></li>
+                        }
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">👤 @User.Identity.Name</a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-area="" asp-controller="TaiKhoan" asp-action="ThongTinCaNhan">Thông tin cá nhân</a></li>
+                                <li><a class="dropdown-item" asp-area="" asp-controller="TaiKhoan" asp-action="DoiMatKhau">Đổi mật khẩu</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form method="post" asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat">
+                                        <button type="submit" class="dropdown-item">Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        @if (TempData["ThanhCong"] != null)
+        {
+            <div class="alert alert-success">@TempData["ThanhCong"]</div>
+        }
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Loi"]</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="text-center text-muted py-4 border-top">
+        <div>© Tiệm Bánh Nhà Trí – Đồ án chuyên ngành</div>
+        <div class="small">@await Component.InvokeAsync("DiemCuaHang")</div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

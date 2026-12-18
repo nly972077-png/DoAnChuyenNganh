@@ -1,0 +1,25 @@
+﻿@model List<TaiKhoan>
+@{ ViewData["Title"] = "Khách hàng"; var tt = (string?)ViewBag.TrangThai; }
+<h2 class="mb-3">Quản lý tài khoản khách hàng</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-5"><input name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm theo tên, email hoặc số điện thoại" /></div>
+  <div class="col-md-3">
+    <select name="trangThai" class="form-select">
+      <option value="">-- Tất cả trạng thái --</option>
+      <option value="HoatDong" selected="@(tt == "HoatDong")">Hoạt động</option>
+      <option value="BiKhoa" selected="@(tt == "BiKhoa")">Bị khóa</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Lọc</button></div>
+</form>
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Mã</th><th>Họ tên</th><th>Email</th><th>SĐT</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
+  @foreach (var t in Model)
+  {
+    <tr>
+      <td>@t.MaTK</td><td>@t.HoTen</td><td>@t.Email</td><td>@t.SoDienThoai</td><td>@NhanHienThi.Ngay(t.NgayTao)</td>
+      <td><span class="badge @(t.TrangThai == "HoatDong" ? "bg-success" : "bg-danger")">@NhanHienThi.TrangThaiTK(t.TrangThai)</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" asp-action="ChiTiet" asp-route-id="@t.MaTK">Chi tiết</a></td>
+    </tr>
+  }
+</table>

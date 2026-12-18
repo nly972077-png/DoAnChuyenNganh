@@ -1,0 +1,16 @@
+﻿@model List<DoAnChuyenNganh.Models.SanPham>
+@{ ViewData["Title"] = "Trang chủ"; }
+<h2 class="mb-4">Bánh ngọt của chúng tôi</h2>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+@foreach (var sp in Model)
+{
+    <div class="col">
+        <div class="card h-100"><div class="card-body">
+            <small class="text-muted">@sp.DanhMuc.TenDM</small>
+            <h5 class="card-title">@sp.TenSP</h5>
+            <p class="card-text">@sp.MoTa</p>
+            <p class="fw-bold text-danger">@sp.GiaBan.ToString("N0") đ</p>
+        </div></div>
+    </div>
+}
+</div>

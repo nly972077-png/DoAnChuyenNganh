@@ -1,0 +1,7 @@
+﻿@model SanPhamFormVM
+@{ ViewData["Title"] = "Sửa sản phẩm"; }
+<h2>Sửa sản phẩm #@Model.MaSP</h2>
+<form method="post" asp-action="Sua" asp-route-id="@Model.MaSP" enctype="multipart/form-data" style="max-width:640px">
+  <partial name="_FormSanPham" model="Model" />
+  <button class="btn btn-danger" type="submit">Lưu</button> <a class="btn btn-link" asp-action="DanhSach">Hủy</a>
+</form>

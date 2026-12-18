@@ -1,0 +1,99 @@
+﻿@model List<MucGioHang>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+    var boChon = (HashSet<int>?)ViewBag.BoChon ?? new HashSet<int>();
+}
+<h2 class="mb-3">Giỏ hàng của bạn</h2>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Giỏ hàng đang trống. <a asp-controller="TrangChu" asp-action="DanhSach">Chọn bánh ngay</a></div>
+}
+else
+{
+    <form method="post" asp-action="CapNhat">
+        <button type="submit" class="d-none" tabindex="-1" aria-hidden="true"></button>
+        <div class="alert alert-light border py-2">Tick vào những bánh bạn muốn <strong>đặt ngay</strong>. Bánh không tick sẽ được giữ lại trong giỏ để đặt lần sau.</div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:44px"><input type="checkbox" id="chonTatCa" class="form-check-input" title="Chọn / bỏ chọn tất cả" /></th>
+                        <th>Bánh</th>
+                        <th>Đơn giá</th>
+                        <th style="width:110px">Số lượng</th>
+                        <th>Lời chúc ghi lên bánh</th>
+                        <th>Thành tiền</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var muc = Model[i];
+                        <tr class="dong-gio" data-gia="@((long)muc.DonGia)">
+                            <td><input type="checkbox" class="form-check-input o-chon" name="chon" value="@muc.MaSP" @(boChon.Contains(muc.MaSP) ? "" : "checked") /></td>
+                            <td><input type="hidden" name="cacMuc[@i].MaSP" value="@muc.MaSP" /><strong>@muc.TenSP</strong></td>
+                            <td>@NhanHienThi.Tien(muc.DonGia)</td>
+                            <td><input type="number" name="cacMuc[@i].SoLuong" value="@muc.SoLuong" min="1" max="50" class="form-control o-sl" /></td>
+                            <td><input type="text" name="cacMuc[@i].LoiChuc" value="@muc.LoiChuc" maxlength="200" class="form-control" placeholder="Ví dụ: Chúc mừng sinh nhật Mai" /></td>
+                            <td class="price o-thanh-tien">@NhanHienThi.Tien(muc.ThanhTien)</td>
+                            <td><button type="submit" formaction="@Url.Action("Xoa", "GioHang")" name="maSP" value="@muc.MaSP" class="btn btn-sm btn-outline-danger">Xóa</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h4 class="mb-0">
+                Tạm tính (bánh đã chọn): <span class="price" id="tongChon">0 đ</span>
+                <small class="text-muted fs-6" id="demChon"></small>
+            </h4>
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary">Cập nhật giỏ hàng</button>
+                <button type="submit" id="nutDat" name="chuyenSangDatHang" value="true" class="btn btn-danger">Đặt hàng các bánh đã chọn →</button>
+            </div>
+        </div>
+        <small class="text-muted">Phí giao hàng sẽ được tính ở bước đặt hàng. Giá cuối cùng do hệ thống tính lại khi đặt.</small>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            var dong = document.querySelectorAll('.dong-gio');
+            if (!dong.length) return;
+            var tatCa = document.getElementById('chonTatCa');
+            var nut = document.getElementById('nutDat');
+
+            function dinhDang(n) { return n.toLocaleString('vi-VN') + ' đ'; }
+
+            function tinh() {
+                var tong = 0, soBanh = 0, daChonHet = true;
+                dong.forEach(function (r) {
+                    var gia = parseInt(r.getAttribute('data-gia'), 10) || 0;
+                    var sl = parseInt(r.querySelector('.o-sl').value, 10);
+                    if (isNaN(sl) || sl < 1) sl = 1;
+                    if (sl > 50) sl = 50;
+                    var tt = gia * sl;
+                    r.querySelector('.o-thanh-tien').textContent = dinhDang(tt);
+                    var chon = r.querySelector('.o-chon').checked;
+                    if (chon) { tong += tt; soBanh++; } else { daChonHet = false; }
+                });
+                document.getElementById('tongChon').textContent = dinhDang(tong);
+                document.getElementById('demChon').textContent = '(' + soBanh + '/' + dong.length + ' bánh)';
+                tatCa.checked = daChonHet;
+                nut.disabled = soBanh === 0;
+            }
+
+            tatCa.addEventListener('change', function () {
+                dong.forEach(function (r) { r.querySelector('.o-chon').checked = tatCa.checked; });
+                tinh();
+            });
+            dong.forEach(function (r) {
+                r.querySelector('.o-chon').addEventListener('change', tinh);
+                r.querySelector('.o-sl').addEventListener('input', tinh);
+            });
+            tinh();
+        })();
+    </script>
+}

@@ -1,0 +1,42 @@
+﻿@model List<DonHang>
+@{
+    ViewData["Title"] = "Đơn hàng";
+    var tt = (string?)ViewBag.TrangThai;
+    var sx = (string?)ViewBag.SapXep;
+}
+<h2 class="mb-3">Quản lý đơn hàng</h2>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Mã đơn hoặc SĐT người nhận" /></div>
+  <div class="col-md-2">
+    <select name="trangThai" class="form-select">
+      <option value="">-- Trạng thái --</option>
+      @foreach (var s in new[] { "ChoXacNhan", "DangLamBanh", "DangGiaoHang", "HoanThanh", "DaHuy" })
+      {
+        <option value="@s" selected="@(tt == s)">@NhanHienThi.TrangThaiDH(s)</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-2"><input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control" title="Từ ngày đặt" /></div>
+  <div class="col-md-2"><input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control" title="Đến ngày đặt" /></div>
+  <div class="col-md-2">
+    <select name="sapXep" class="form-select">
+      <option value="moi" selected="@(sx != "giao")">Mới đặt nhất</option>
+      <option value="giao" selected="@(sx == "giao")">Giờ cần giao (gấp trước)</option>
+    </select>
+  </div>
+  <div class="col-md-1"><button class="btn btn-outline-secondary w-100" type="submit">Lọc</button></div>
+</form>
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Mã</th><th>Ngày đặt</th><th>Người nhận</th><th>Giờ cần giao</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th></th></tr></thead>
+  @foreach (var d in Model)
+  {
+    <tr>
+      <td>#@d.MaDH</td><td>@NhanHienThi.Ngay(d.NgayDat)</td><td>@d.HoTenNhan<br /><small class="text-muted">@d.SdtNhan</small></td>
+      <td>@NhanHienThi.Ngay(d.ThoiGianNhan)</td><td>@NhanHienThi.Tien(d.TongTien)</td>
+      <td><span class="badge @NhanHienThi.MauTrangThaiDH(d.TrangThaiDH)">@NhanHienThi.TrangThaiDH(d.TrangThaiDH)</span></td>
+      <td>@NhanHienThi.TrangThaiTT(d.TrangThaiThanhToan)</td>
+      <td><a class="btn btn-sm btn-outline-primary" asp-action="ChiTiet" asp-route-id="@d.MaDH">Chi tiết</a></td>
+    </tr>
+  }
+</table>
+@if (Model.Count == 0) { <div class="alert alert-info">Không có đơn hàng phù hợp.</div> }

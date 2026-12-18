@@ -1,0 +1,54 @@
+﻿@using DoAnChuyenNganh.Helpers
+@model List<DoAnChuyenNganh.Models.DanhGia>
+@{
+    ViewData["Title"] = "Đánh giá của khách";
+    var tt = (string?)ViewBag.TrangThai;
+    var sao = (int?)ViewBag.SoSao;
+}
+<h3 class="mb-3">Đánh giá của khách</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="trangThai" class="form-select">
+      <option value="">-- Mọi trạng thái --</option>
+      <option value="HienThi" selected="@(tt == "HienThi")">Đang hiển thị</option>
+      <option value="An" selected="@(tt == "An")">Đã ẩn</option>
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="soSao" class="form-select">
+      <option value="">-- Mọi số sao --</option>
+      @for (var s = 5; s >= 1; s--) { <option value="@s" selected="@(sao == s)">@s sao</option> }
+    </select>
+  </div>
+  <div class="col-md-3"><button class="btn btn-primary">Lọc</button> <a class="btn btn-outline-secondary" href="/QuanTri/DanhGia">Bỏ lọc</a></div>
+</form>
+<table class="table table-sm align-top">
+  <thead><tr><th>Ngày</th><th>Bánh</th><th>Khách</th><th>Sao</th><th>Nội dung</th><th style="width:300px">Phản hồi của cửa hàng</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+    @foreach (var d in Model)
+    {
+      <tr class="@(d.TrangThai == "An" ? "table-secondary" : "")">
+        <td>@d.NgayDanhGia.ToString("dd/MM/yyyy")</td>
+        <td>@d.SanPham.TenSP</td>
+        <td>@d.TaiKhoan.HoTen</td>
+        <td>@d.SoSao ★</td>
+        <td>@d.NoiDung</td>
+        <td>
+          <form method="post" asp-area="QuanTri" asp-controller="DanhGia" asp-action="PhanHoi">
+            <input type="hidden" name="id" value="@d.MaDG" />
+            <textarea name="noiDung" rows="2" maxlength="500" class="form-control form-control-sm">@d.PhanHoiAdmin</textarea>
+            <button class="btn btn-sm btn-outline-primary mt-1">Lưu phản hồi</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" asp-area="QuanTri" asp-controller="DanhGia" asp-action="AnHien">
+            <input type="hidden" name="id" value="@d.MaDG" />
+            <span class="badge @(d.TrangThai == "HienThi" ? "bg-success" : "bg-secondary")">@(d.TrangThai == "HienThi" ? "Hiển thị" : "Đã ẩn")</span><br />
+            <button class="btn btn-sm btn-outline-secondary mt-1">@(d.TrangThai == "HienThi" ? "Ẩn" : "Hiện lại")</button>
+          </form>
+        </td>
+      </tr>
+    }
+    @if (!Model.Any()) { <tr><td colspan="7" class="text-center text-muted">Chưa có đánh giá nào.</td></tr> }
+  </tbody>
+</table>

@@ -1,0 +1,149 @@
+﻿@model SanPham
+@{
+    ViewData["Title"] = Model.TenSP;
+    var goiY = ViewBag.SanPhamTuongTu as IEnumerable<SanPham>;
+}
+
+<nav class="mb-3">
+    <a asp-controller="TrangChu" asp-action="DanhSach">Trang chủ</a> /
+    <a asp-controller="TrangChu" asp-action="DanhSach" asp-route-maDM="@Model.MaDM">@Model.DanhMuc.TenDM</a> /
+    <span>@Model.TenSP</span>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="cake-img rounded" style="height: 320px;">
+            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img class="rounded w-100 h-100" src="@Model.HinhAnh" alt="@Model.TenSP" style="object-fit: cover;" />
+            }
+            else
+            {
+                <span style="font-size: 84px;">🎂</span>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <h2>@Model.TenSP</h2>
+        <div class="mb-1">@await Component.InvokeAsync("DiemSanPham", new { maSP = Model.MaSP })</div>
+        <p class="text-muted">Danh mục: @Model.DanhMuc.TenDM</p>
+        <h3 class="price">@NhanHienThi.Tien(Model.GiaBan)</h3>
+
+        <hr />
+
+        @if (Model.TrangThai != "DangKinhDoanh")
+        {
+            <div class="alert alert-secondary">Sản phẩm hiện đang tạm ngưng kinh doanh.</div>
+        }
+        else if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+        {
+            <div class="alert alert-secondary">Tài khoản quản trị không dùng để đặt bánh.</div>
+        }
+        else
+        {
+            <form method="post" asp-controller="GioHang" asp-action="Them" class="d-flex gap-2 align-items-center">
+                <input type="hidden" name="maSP" value="@Model.MaSP" />
+                <label for="soLuong" class="me-1">Số lượng</label>
+                <input id="soLuong" type="number" name="soLuong" value="1" min="1" max="50" class="form-control" style="width:100px" />
+                <button class="btn btn-danger" type="submit">🛒 Thêm vào giỏ</button>
+            </form>
+        }
+    </div>
+</div>
+
+@* ===== Mô tả / Cách bảo quản / Đánh giá ===== *@
+<div class="mt-5">
+    <div class="d-flex border-bottom" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-mota">Mô tả</button>
+        <button type="button" class="tab-btn" data-tab="tab-baoquan">Cách bảo quản</button>
+        <button type="button" class="tab-btn" data-tab="tab-danhgia">Đánh giá</button>
+    </div>
+
+    <div id="tab-mota" class="tab-panel py-4">
+        @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+        {
+            <p style="white-space: pre-line;">@Model.MoTa</p>
+        }
+        else
+        {
+            <p class="text-muted">Cửa hàng chưa cập nhật mô tả cho bánh này.</p>
+        }
+    </div>
+
+    <div id="tab-baoquan" class="tab-panel py-4" hidden>
+        @if (!string.IsNullOrWhiteSpace(Model.CachBaoQuan))
+        {
+            <p style="white-space: pre-line;">@Model.CachBaoQuan</p>
+        }
+        else
+        {
+            <p class="text-muted">Cửa hàng chưa cập nhật cách bảo quản cho bánh này. Vui lòng liên hệ cửa hàng để được tư vấn.</p>
+        }
+    </div>
+
+    <div id="tab-danhgia" class="tab-panel py-4" hidden>
+        @await Component.InvokeAsync("DanhGia", new { maSP = Model.MaSP })
+    </div>
+</div>
+
+@if (goiY != null && goiY.Any())
+{
+    <hr class="my-4" />
+    <h4 class="mb-3">Sản phẩm tương tự</h4>
+    <div class="luoi-banh">
+        @foreach (var sp in goiY.Take(4))
+        {
+            <div class="card cake-card h-100">
+                <div class="cake-img">
+                    @if (!string.IsNullOrEmpty(sp.HinhAnh))
+                    {
+                        <img src="@sp.HinhAnh" alt="@sp.TenSP" />
+                    }
+                    else
+                    {
+                        <span>🎂</span>
+                    }
+                </div>
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="text-muted small">@sp.DanhMuc?.TenDM</div>
+                        <div class="fw-bold">@sp.TenSP</div>
+                        <div class="price mt-1">@NhanHienThi.Tien(sp.GiaBan)</div>
+                    </div>
+                    <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@sp.MaSP" class="btn btn-sm btn-outline-danger mt-2">
+                        Xem chi tiết
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .tab-btn { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: .8rem 1rem; color: #6c757d; font-weight: 500; }
+    .tab-btn:hover { color: #dc3545; }
+    .tab-btn.active { color: #dc3545; border-bottom-color: #dc3545; }
+</style>
+<script>
+    (function () {
+        var nuts = document.querySelectorAll('.tab-btn');
+        var khung = document.querySelectorAll('.tab-panel');
+        function mo(id) {
+            nuts.forEach(function (n) { n.classList.toggle('active', n.getAttribute('data-tab') === id); });
+            khung.forEach(function (k) { k.hidden = (k.id !== id); });
+        }
+        nuts.forEach(function (n) {
+            n.addEventListener('click', function () { mo(n.getAttribute('data-tab')); });
+        });
+        function theoDiaChi() {
+            if (location.hash === '#danhgia') {
+                mo('tab-danhgia');
+                var e = document.getElementById('danhgia');
+                if (e) e.scrollIntoView();
+            }
+        }
+        window.addEventListener('hashchange', theoDiaChi);
+        theoDiaChi();
+    })();
+</script>

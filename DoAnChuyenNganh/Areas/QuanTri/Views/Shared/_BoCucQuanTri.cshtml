@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" asp-area="QuanTri" asp-controller="TongQuan" asp-action="DanhSach">🎂 Quản trị Tiệm Bánh</a>
+        <div class="d-flex align-items-center gap-3 text-white">
+            <a class="text-white text-decoration-none" asp-area="" asp-controller="TrangChu" asp-action="DanhSach">Xem trang bán hàng</a>
+            <span>👤 @User.Identity?.Name</span>
+            <form method="post" asp-area="" asp-controller="TaiKhoan" asp-action="DangXuat"><button class="btn btn-sm btn-outline-light" type="submit">Đăng xuất</button></form>
+        </div>
+    </div>
+</nav>
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2 bg-light border-end min-vh-100 pt-3">
+            <div class="nav flex-column">
+                <a class="nav-link" asp-area="QuanTri" asp-controller="TongQuan" asp-action="DanhSach">📊 Dashboard</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="DonHang" asp-action="DanhSach">🧾 Đơn hàng</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="SanPham" asp-action="DanhSach">🍰 Sản phẩm</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="DanhMuc" asp-action="DanhSach">🗂 Danh mục</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="KhachHang" asp-action="DanhSach">👥 Khách hàng</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="BaoCao" asp-action="DanhSach">📈 Thống kê</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="DanhGia" asp-action="DanhSach">⭐ Đánh giá</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="CauHinh" asp-action="DanhSach">⚙️ Cấu hình</a>
+                <a class="nav-link" asp-area="QuanTri" asp-controller="NhatKy" asp-action="DanhSach">📜 Nhật ký</a>
+            </div>
+        </div>
+        <main class="col-md-10 p-4">
+            @if (TempData["ThanhCong"] != null) { <div class="alert alert-success">@TempData["ThanhCong"]</div> }
+            @if (TempData["Loi"] != null) { <div class="alert alert-danger">@TempData["Loi"]</div> }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

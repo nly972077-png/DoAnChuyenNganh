@@ -1,0 +1,17 @@
+﻿@model List<DanhMuc>
+@{ ViewData["Title"] = "Danh mục"; }
+<div class="d-flex justify-content-between mb-3"><h2>Danh mục sản phẩm</h2><a class="btn btn-danger" asp-action="ThemMoi">+ Thêm danh mục</a></div>
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Mã</th><th>Tên danh mục</th><th>Số sản phẩm</th><th>Trạng thái</th><th></th></tr></thead>
+  @foreach (var d in Model)
+  {
+    <tr>
+      <td>@d.MaDM</td><td>@d.TenDM</td><td>@d.SanPhams.Count</td>
+      <td><span class="badge @(d.TrangThai == "HienThi" ? "bg-success" : "bg-secondary")">@NhanHienThi.TrangThaiDM(d.TrangThai)</span></td>
+      <td class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" asp-action="Sua" asp-route-id="@d.MaDM">Sửa</a>
+        <form method="post" asp-action="AnHien" asp-route-id="@d.MaDM"><button class="btn btn-sm btn-outline-secondary" type="submit">@(d.TrangThai == "HienThi" ? "Ẩn" : "Hiển thị")</button></form>
+      </td>
+    </tr>
+  }
+</table>

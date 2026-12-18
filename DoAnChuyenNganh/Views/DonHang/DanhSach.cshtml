@@ -1,0 +1,27 @@
+﻿@model List<DonHang>
+@{ ViewData["Title"] = "Lịch sử mua hàng"; }
+<h2 class="mb-3">Lịch sử mua hàng</h2>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bạn chưa có đơn hàng nào.</div>
+}
+else
+{
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Giờ nhận bánh</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thanh toán</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var d in Model)
+  {
+    <tr>
+      <td>#@d.MaDH</td><td>@NhanHienThi.Ngay(d.NgayDat)</td><td>@NhanHienThi.Ngay(d.ThoiGianNhan)</td>
+      <td>@NhanHienThi.Tien(d.TongTien)</td>
+      <td><span class="badge @NhanHienThi.MauTrangThaiDH(d.TrangThaiDH)">@NhanHienThi.TrangThaiDH(d.TrangThaiDH)</span></td>
+      <td>@NhanHienThi.TrangThaiTT(d.TrangThaiThanhToan)</td>
+      <td><a class="btn btn-sm btn-outline-danger" asp-action="ChiTiet" asp-route-id="@d.MaDH">Chi tiết</a></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+}

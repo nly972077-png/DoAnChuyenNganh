@@ -1,0 +1,70 @@
+﻿@model DatHangVM
+@{ ViewData["Title"] = "Đặt hàng"; }
+<h2 class="mb-3">Đặt hàng</h2>
+@if (Model.DanhSachLoi.Count > 0)
+{
+    <div class="alert alert-danger"><ul class="mb-0">@foreach (var e in Model.DanhSachLoi) { <li>@e</li> }</ul></div>
+}
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<form method="post" asp-action="XacNhanDatHang" id="checkoutForm">
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-3"><div class="card-body">
+            <h5>1. Thông tin nhận hàng</h5>
+            <div class="mb-3"><label class="form-label">Họ tên người nhận</label><input asp-for="HoTenNhan" class="form-control" /><span asp-validation-for="HoTenNhan" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">Số điện thoại</label><input asp-for="SdtNhan" class="form-control" /><span asp-validation-for="SdtNhan" class="text-danger"></span></div>
+            <div class="mb-3"><label class="form-label">Địa chỉ nhận hàng</label><input asp-for="DiaChiNhan" class="form-control" /><span asp-validation-for="DiaChiNhan" class="text-danger"></span></div>
+        </div></div>
+        <div class="card mb-3"><div class="card-body">
+            <h5>2. Thời gian nhận bánh</h5>
+            <input type="datetime-local" id="pickup" name="ThoiGianNhan" class="form-control" step="1800"
+                   min="@Model.GioNhanSomNhat" max="@Model.GioNhanMuonNhat" value="@(Model.ThoiGianNhan.HasValue ? Model.ThoiGianNhan.Value.ToString("yyyy-MM-ddTHH:mm") : "")" required />
+            <span asp-validation-for="ThoiGianNhan" class="text-danger"></span>
+            <div id="pickupMsg" class="text-danger small mt-1"></div>
+            <div class="form-text">Nhận sớm nhất sau 4 giờ, trong giờ mở cửa 08:00 – 21:00, tối đa 30 ngày, chọn theo bước 30 phút.</div>
+        </div></div>
+        <div class="card mb-3"><div class="card-body">
+            <h5>3. Phương thức thanh toán</h5>
+            <div class="form-check"><input class="form-check-input" type="radio" name="PhuongThucThanhToan" id="pt1" value="TienMatKhiNhan" @(Model.PhuongThucThanhToan == "TienMatKhiNhan" ? "checked" : "") /><label class="form-check-label" for="pt1">Tiền mặt khi nhận hàng</label></div>
+            <div class="form-check"><input class="form-check-input" type="radio" name="PhuongThucThanhToan" id="pt2" value="ChuyenKhoan" @(Model.PhuongThucThanhToan == "ChuyenKhoan" ? "checked" : "") /><label class="form-check-label" for="pt2">Chuyển khoản</label></div>
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h5>Đơn hàng của bạn</h5>
+            <table class="table table-sm">
+                @foreach (var muc in Model.GioHang)
+                {
+                    <tr>
+                        <td>@muc.TenSP × @muc.SoLuong
+                            @if (!string.IsNullOrEmpty(muc.LoiChuc)) { <div class="small text-muted">Lời chúc: @muc.LoiChuc</div> }
+                        </td>
+                        <td class="text-end">@NhanHienThi.Tien(muc.ThanhTien)</td>
+                    </tr>
+                }
+                <tr><td>Tạm tính</td><td class="text-end">@NhanHienThi.Tien(Model.TamTinh)</td></tr>
+                <tr><td>Phí giao hàng</td><td class="text-end">@NhanHienThi.Tien(Model.PhiGiaoHang)</td></tr>
+                <tr class="fw-bold"><td>Tổng cộng</td><td class="text-end price">@NhanHienThi.Tien(Model.TamTinh + Model.PhiGiaoHang)</td></tr>
+            </table>
+            <button type="submit" class="btn btn-danger w-100">Xác nhận đặt hàng</button>
+            <a class="btn btn-link w-100" asp-controller="GioHang" asp-action="DanhSach">← Quay lại giỏ hàng</a>
+        </div></div>
+    </div>
+</div>
+</form>
+@section Scripts {
+<script>
+
+    document.getElementById('checkoutForm').addEventListener('submit', function (e) {
+        var v = document.getElementById('pickup').value;
+        var msg = document.getElementById('pickupMsg');
+        msg.textContent = '';
+        if (!v) return;
+        var d = new Date(v);
+        var minutes = d.getHours() * 60 + d.getMinutes();
+        if (minutes < 8 * 60 || minutes > 21 * 60) { msg.textContent = 'Giờ nhận bánh phải từ 08:00 đến 21:00.'; e.preventDefault(); return; }
+        if (d.getMinutes() % 30 !== 0) { msg.textContent = 'Vui lòng chọn theo bước 30 phút (:00 hoặc :30).'; e.preventDefault(); return; }
+        if (d < new Date(Date.now() + 4 * 3600 * 1000 - 60000)) { msg.textContent = 'Thời gian nhận phải cách hiện tại tối thiểu 4 giờ.'; e.preventDefault(); }
+    });
+</script>
+}

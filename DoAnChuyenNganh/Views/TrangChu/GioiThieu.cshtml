@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Giới thiệu";
+}
+<div class="text-center mb-4">
+    <h2 class="mb-1">🎂 Giới thiệu về Tiệm Bánh Nhà Trí</h2>
+    <p class="text-muted mb-0">Bánh ngọt làm mới mỗi ngày, gói trọn tâm ý của bạn.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100 text-center"><div class="card-body">
+            <div class="fs-1">🧁</div>
+            <h5>Làm theo đơn đặt</h5>
+            <p class="mb-0">Mỗi chiếc bánh được làm sau khi bạn đặt, để bánh luôn mới và đúng khẩu vị.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center"><div class="card-body">
+            <div class="fs-1">💌</div>
+            <h5>Lời chúc riêng</h5>
+            <p class="mb-0">Bạn có thể ghi lời chúc lên từng chiếc bánh, thích hợp cho sinh nhật, kỷ niệm và quà tặng.</p>
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center"><div class="card-body">
+            <div class="fs-1">🚚</div>
+            <h5>Giao đúng giờ</h5>
+            <p class="mb-0">Bạn chọn giờ nhận bánh, tiệm giao đúng hẹn trong giờ mở cửa.</p>
+        </div></div>
+    </div>
+</div>
+
+<div class="card mb-4"><div class="card-body">
+    <h5>Về chúng tôi</h5>
+    <p class="mb-0">Tiệm Bánh Nhà Trí bán bánh kem, bánh mì ngọt, bánh tráng miệng, cupcake và donut. Bạn có thể xem mô tả, hương vị, cách bảo quản và đánh giá của khách ngay trên từng sản phẩm. Hãy ghé <a asp-controller="TrangChu" asp-action="DanhSach">Menu bánh</a> để chọn món bạn thích.</p>
+</div></div>
+
+<div class="text-center">
+    <a class="btn btn-outline-danger" asp-controller="TrangChu" asp-action="HuongDan">Xem hướng dẫn đặt bánh</a>
+    <a class="btn btn-danger" asp-controller="TrangChu" asp-action="DanhSach">Xem menu bánh</a>
+</div>

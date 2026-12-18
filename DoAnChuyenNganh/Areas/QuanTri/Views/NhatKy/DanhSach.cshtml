@@ -1,0 +1,43 @@
+﻿@using DoAnChuyenNganh.Helpers
+@model List<DoAnChuyenNganh.Models.NhatKyDong>
+@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+    var dsHanhDong = (List<string>)ViewBag.DsHanhDong;
+    var hanhDongChon = (string?)ViewBag.HanhDong;
+}
+<h3 class="mb-3">Nhật ký hệ thống</h3>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="hanhDong" class="form-select">
+      <option value="">-- Tất cả hành động --</option>
+      @foreach (var h in dsHanhDong)
+      {
+        <option value="@h" selected="@(h == hanhDongChon)">@h</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-3"><input type="date" name="tuNgay" value="@ViewBag.TuNgay" class="form-control" /></div>
+  <div class="col-md-3"><input type="date" name="denNgay" value="@ViewBag.DenNgay" class="form-control" /></div>
+  <div class="col-md-3"><button class="btn btn-primary">Lọc</button> <a class="btn btn-outline-secondary" href="/QuanTri/NhatKy">Bỏ lọc</a></div>
+</form>
+<p class="text-muted">Hiển thị tối đa 200 dòng mới nhất.</p>
+<table class="table table-sm table-striped">
+  <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Bảng</th><th>Mã</th><th>Nội dung</th></tr></thead>
+  <tbody>
+    @foreach (var n in Model)
+    {
+      <tr>
+        <td>@NhanHienThi.Ngay(n.ThoiGian)</td>
+        <td>@n.NguoiThucHien</td>
+        <td>@n.NhanHanhDong</td>
+        <td>@n.BangTacDong</td>
+        <td>@n.MaDoiTuong</td>
+        <td>@n.NoiDung</td>
+      </tr>
+    }
+    @if (!Model.Any())
+    {
+      <tr><td colspan="6" class="text-center text-muted">Chưa có dòng nhật ký nào.</td></tr>
+    }
+  </tbody>
+</table>

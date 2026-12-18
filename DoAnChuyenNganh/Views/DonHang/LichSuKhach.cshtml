@@ -1,0 +1,21 @@
+﻿@using DoAnChuyenNganh.Helpers
+@model DoAnChuyenNganh.Models.DonHang
+
+@if (Model.LichSus.Any())
+{
+  <div class="card mt-3">
+    <div class="card-body">
+      <h5 class="card-title">Tiến trình đơn hàng</h5>
+      <ul class="list-group list-group-flush">
+        @foreach (var ls in Model.LichSus.OrderBy(x => x.ThoiGian))
+        {
+          <li class="list-group-item px-0">
+            <span class="badge @NhanHienThi.MauTrangThaiDH(ls.TrangThaiMoi)">@NhanHienThi.TrangThaiDH(ls.TrangThaiMoi)</span>
+            <span class="text-muted ms-2">@NhanHienThi.Ngay(ls.ThoiGian)</span>
+            @if (!string.IsNullOrWhiteSpace(ls.GhiChu)) { <div class="small mt-1">@ls.GhiChu</div> }
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

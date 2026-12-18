@@ -1,0 +1,17 @@
+﻿@model SanPhamFormVM
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3"><label class="form-label">Tên bánh</label><input asp-for="TenSP" class="form-control" /><span asp-validation-for="TenSP" class="text-danger"></span></div>
+<div class="mb-3"><label class="form-label">Danh mục</label>
+  <select asp-for="MaDM" class="form-select" asp-items="(Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.DsDanhMuc"></select>
+  <span asp-validation-for="MaDM" class="text-danger"></span></div>
+<div class="mb-3"><label class="form-label">Giá bán (đồng)</label><input asp-for="GiaBan" type="number" step="1000" min="1" class="form-control" /><span asp-validation-for="GiaBan" class="text-danger"></span></div>
+<div class="mb-3"><label class="form-label">Mô tả (thành phần, kích thước, hương vị)</label><textarea asp-for="MoTa" rows="4" class="form-control"></textarea></div>
+<div class="mb-3"><label class="form-label">Hình ảnh (.jpg, .png, .webp, tối đa 2MB)</label>
+  @if (!string.IsNullOrEmpty(Model.HinhAnhHienTai)) { <div class="mb-2"><img src="@Model.HinhAnhHienTai" style="height:90px" class="rounded" /></div> }
+  <input type="file" name="HinhAnhFile" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+  <span asp-validation-for="HinhAnhFile" class="text-danger"></span></div>
+<div class="mb-3">
+    <label asp-for="CachBaoQuan" class="form-label">Cách bảo quản</label>
+    <textarea asp-for="CachBaoQuan" class="form-control" rows="3" maxlength="500" placeholder="Ví dụ: Bảo quản ngăn mát 2-8°C, dùng tốt nhất trong 24 giờ"></textarea>
+    <span asp-validation-for="CachBaoQuan" class="text-danger"></span>
+</div>

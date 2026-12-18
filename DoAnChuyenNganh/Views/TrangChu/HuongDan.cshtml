@@ -1,0 +1,124 @@
+﻿@inject DonHangService CauHinhCuaHang
+@{
+    ViewData["Title"] = "Hướng dẫn đặt bánh";
+    var moCua = DonHangService.GioMoCua.ToString(@"hh\:mm");
+    var dongCua = DonHangService.GioDongCua.ToString(@"hh\:mm");
+}
+<style>
+    .buoc-dat { display:flex; gap:16px; background:#fff; border-radius:14px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,.07); height:100%; }
+    .buoc-so { flex:0 0 46px; height:46px; border-radius:50%; background:linear-gradient(135deg,#c2255c,#e8590c); color:#fff; font-weight:700; font-size:1.2rem; display:flex; align-items:center; justify-content:center; }
+    .khung-luu-y { background:#fff3bf; border-left:5px solid #f59f00; border-radius:10px; padding:16px 20px; }
+</style>
+
+<div class="text-center mb-4">
+    <h2 class="mb-1">🎂 Hướng dẫn đặt bánh</h2>
+    <p class="text-muted mb-0">Chỉ vài bước đơn giản là bạn đã có chiếc bánh ưng ý, giao đúng giờ bạn cần.</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">1</div>
+            <div>
+                <h5>Tạo tài khoản và đăng nhập</h5>
+                <p class="mb-0">Bấm <strong>Đăng ký</strong> ở góc phải màn hình, điền họ tên, số điện thoại, email, địa chỉ và mật khẩu. Sau đó <strong>Đăng nhập</strong> để bắt đầu đặt bánh.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">2</div>
+            <div>
+                <h5>Chọn bánh</h5>
+                <p class="mb-0">Xem mục <a asp-controller="TrangChu" asp-action="DanhSach">Menu bánh</a>, lọc theo danh mục hoặc gõ tên bánh vào ô tìm kiếm. Bấm <strong>Xem chi tiết</strong> để xem mô tả, hương vị, cách bảo quản và đánh giá của khách.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">3</div>
+            <div>
+                <h5>Thêm vào giỏ và ghi lời chúc</h5>
+                <p class="mb-0">Chọn số lượng rồi bấm <strong>Thêm vào giỏ</strong>. Trong giỏ hàng, bạn có thể ghi <strong>lời chúc lên bánh</strong> (tối đa 200 ký tự). Bánh được lưu trong giỏ, bạn có thể quay lại đặt sau.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">4</div>
+            <div>
+                <h5>Tick chọn bánh muốn đặt</h5>
+                <p class="mb-0">Trong giỏ hàng, <strong>tick vào những bánh bạn muốn đặt ngay</strong>. Bánh không tick sẽ được giữ lại trong giỏ cho lần sau. Mỗi loại bánh đặt tối đa 50 cái.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">5</div>
+            <div>
+                <h5>Nhập thông tin nhận hàng</h5>
+                <p class="mb-0">Bấm <strong>Đặt hàng các bánh đã chọn</strong>, kiểm tra họ tên, số điện thoại và địa chỉ nhận hàng (đã điền sẵn từ tài khoản, có thể sửa), rồi chọn <strong>ngày giờ nhận bánh</strong>.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="buoc-dat">
+            <div class="buoc-so">6</div>
+            <div>
+                <h5>Chọn thanh toán và xác nhận</h5>
+                <p class="mb-0">Chọn <strong>tiền mặt khi nhận hàng</strong> hoặc <strong>chuyển khoản</strong>, kiểm tra lại đơn rồi bấm <strong>Xác nhận đặt hàng</strong>. Hệ thống tính lại giá và gửi cho bạn mã đơn hàng.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="khung-luu-y mb-4">
+    <h5 class="mb-2">⏰ Quy định về thời gian nhận bánh</h5>
+    <ul class="mb-0">
+        <li>Đặt trước tối thiểu <strong>@DonHangService.SoGioToiThieu giờ</strong> so với lúc đặt (để tiệm có thời gian làm bánh).</li>
+        <li>Nhận bánh trong giờ mở cửa: <strong>@moCua – @dongCua</strong>.</li>
+        <li>Chỉ đặt trước tối đa <strong>@DonHangService.SoNgayToiDa ngày</strong>.</li>
+        <li>Giờ nhận được chọn theo bước <strong>@DonHangService.BuocPhut phút</strong> (ví dụ 10:00, 10:30...).</li>
+        <li>Phí giao hàng: <strong>@NhanHienThi.Tien(DonHangService.PhiGiaoHang)</strong> cho mỗi đơn.</li>
+    </ul>
+</div>
+
+<h4 class="mb-3">Theo dõi đơn hàng</h4>
+<p>Sau khi đặt, vào mục <strong>Đơn hàng của tôi</strong> để xem tiến trình. Đơn đi lần lượt qua các trạng thái:</p>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="badge bg-warning text-dark fs-6">Chờ xác nhận</span> →
+    <span class="badge bg-info text-dark fs-6">Đang làm bánh</span> →
+    <span class="badge bg-primary fs-6">Đang giao hàng</span> →
+    <span class="badge bg-success fs-6">Hoàn thành</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h5>❌ Hủy đơn</h5>
+            <p class="mb-0">Bạn chỉ tự hủy được đơn khi đơn đang ở trạng thái <strong>Chờ xác nhận</strong> và cần ghi lý do. Khi tiệm đã bắt đầu làm bánh, vui lòng liên hệ cửa hàng để được hỗ trợ.</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h5>💳 Thanh toán</h5>
+            <p class="mb-0">Với <strong>tiền mặt</strong>, bạn trả khi nhận bánh. Với <strong>chuyển khoản</strong>, cửa hàng sẽ liên hệ để xác nhận thông tin. Trạng thái thanh toán của đơn được cửa hàng cập nhật sau khi nhận tiền.</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h5>⭐ Đánh giá bánh</h5>
+            <p class="mb-0">Sau khi đơn <strong>Hoàn thành</strong>, bạn có thể vào trang chi tiết bánh để chấm sao và nhận xét. Cửa hàng rất trân trọng ý kiến của bạn.</p>
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+            <h5>🍰 Bảo quản bánh</h5>
+            <p class="mb-0">Mỗi bánh có mục <strong>Cách bảo quản</strong> riêng ở trang chi tiết. Bạn nên bảo quản đúng hướng dẫn để bánh luôn tươi ngon.</p>
+        </div></div>
+    </div>
+</div>
+
+<div class="text-center mb-3">
+    <a class="btn btn-danger btn-lg" asp-controller="TrangChu" asp-action="DanhSach">Bắt đầu chọn bánh →</a>
+</div>

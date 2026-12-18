@@ -1,0 +1,36 @@
+﻿@model List<SanPham>
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var dms = (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.DsDanhMuc;
+    var tt = (string?)ViewBag.TrangThai;
+}
+<div class="d-flex justify-content-between mb-3"><h2>Quản lý sản phẩm</h2><a class="btn btn-danger" asp-action="ThemMoi">+ Thêm sản phẩm</a></div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="tuKhoa" value="@ViewBag.TuKhoa" class="form-control" placeholder="Tìm theo tên bánh..." /></div>
+  <div class="col-md-3"><select name="maDM" class="form-select" asp-items="dms"><option value="">-- Tất cả danh mục --</option></select></div>
+  <div class="col-md-3">
+    <select name="trangThai" class="form-select">
+      <option value="">-- Tất cả trạng thái --</option>
+      <option value="DangKinhDoanh" selected="@(tt == "DangKinhDoanh")">Đang kinh doanh</option>
+      <option value="TamNgung" selected="@(tt == "TamNgung")">Tạm ngưng</option>
+    </select>
+  </div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100" type="submit">Lọc</button></div>
+</form>
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Ảnh</th><th>Mã</th><th>Tên bánh</th><th>Danh mục</th><th>Giá bán</th><th>Trạng thái</th><th></th></tr></thead>
+  @foreach (var s in Model)
+  {
+    <tr>
+      <td style="width:70px">@if (!string.IsNullOrEmpty(s.HinhAnh)) { <img src="@s.HinhAnh" style="width:56px;height:56px;object-fit:cover" class="rounded" /> } else { <span class="fs-3">🎂</span> }</td>
+      <td>@s.MaSP</td><td>@s.TenSP</td><td>@s.DanhMuc.TenDM</td><td>@NhanHienThi.Tien(s.GiaBan)</td>
+      <td><span class="badge @(s.TrangThai == "DangKinhDoanh" ? "bg-success" : "bg-secondary")">@NhanHienThi.TrangThaiSP(s.TrangThai)</span></td>
+      <td>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary" asp-action="Sua" asp-route-id="@s.MaSP">Sửa</a>
+          <form method="post" asp-action="DoiTrangThai" asp-route-id="@s.MaSP"><button class="btn btn-sm btn-outline-secondary" type="submit">@(s.TrangThai == "DangKinhDoanh" ? "Tạm ngưng" : "Kinh doanh lại")</button></form>
+        </div>
+      </td>
+    </tr>
+  }
+</table>

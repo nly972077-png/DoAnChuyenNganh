@@ -1,0 +1,22 @@
+﻿@model DonHang
+@{ ViewData["Title"] = "Đặt hàng thành công"; }
+<div class="text-center py-3">
+  <h2 class="text-success">🎉 Đặt hàng thành công!</h2>
+  <p>Mã đơn hàng của bạn: <strong>#@Model.MaDH</strong>. Cửa hàng sẽ sớm liên hệ để xác nhận.</p>
+</div>
+<div class="card mx-auto" style="max-width:700px"><div class="card-body">
+  <p class="mb-1"><strong>Người nhận:</strong> @Model.HoTenNhan – @Model.SdtNhan</p>
+  <p class="mb-1"><strong>Địa chỉ:</strong> @Model.DiaChiNhan</p>
+  <p class="mb-1"><strong>Thời gian nhận bánh:</strong> @NhanHienThi.Ngay(Model.ThoiGianNhan)</p>
+  <p class="mb-3"><strong>Thanh toán:</strong> @NhanHienThi.PhuongThucTT(Model.PhuongThucThanhToan) (@NhanHienThi.TrangThaiTT(Model.TrangThaiThanhToan))</p>
+  <table class="table table-sm">
+    @foreach (var c in Model.ChiTietDonHang)
+    {
+        <tr><td>@c.SanPham.TenSP × @c.SoLuong @if (!string.IsNullOrEmpty(c.LoiChuc)) { <div class="small text-muted">Lời chúc: @c.LoiChuc</div> }</td><td class="text-end">@NhanHienThi.Tien(c.DonGia * c.SoLuong)</td></tr>
+    }
+    <tr><td>Phí giao hàng</td><td class="text-end">@NhanHienThi.Tien(Model.PhiGiaoHang)</td></tr>
+    <tr class="fw-bold"><td>Tổng cộng</td><td class="text-end price">@NhanHienThi.Tien(Model.TongTien)</td></tr>
+  </table>
+  <a class="btn btn-danger" asp-controller="DonHang" asp-action="DanhSach">Xem đơn hàng của tôi</a>
+  <a class="btn btn-outline-secondary" asp-controller="TrangChu" asp-action="DanhSach">Tiếp tục mua bánh</a>
+</div></div>

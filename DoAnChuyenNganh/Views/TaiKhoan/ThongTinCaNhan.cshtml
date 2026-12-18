@@ -1,0 +1,16 @@
+﻿@model ThongTinCaNhanVM
+@{ ViewData["Title"] = "Thông tin cá nhân"; }
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h3 class="mb-3">Thông tin cá nhân</h3>
+      <form method="post" asp-action="ThongTinCaNhan">
+        <div class="mb-3"><label class="form-label">Họ tên</label><input class="form-control" value="@Model.HoTen" disabled /></div>
+        <div class="mb-3"><label class="form-label">Email</label><input class="form-control" value="@Model.Email" disabled /></div>
+        <div class="mb-3"><label class="form-label">Số điện thoại</label><input asp-for="SoDienThoai" class="form-control" /><span asp-validation-for="SoDienThoai" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Địa chỉ nhận hàng mặc định</label><input asp-for="DiaChi" class="form-control" /><span asp-validation-for="DiaChi" class="text-danger"></span></div>
+        <button class="btn btn-danger" type="submit">Lưu thay đổi</button>
+      </form>
+    </div></div>
+  </div>
+</div>

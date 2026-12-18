@@ -1,0 +1,8 @@
+﻿@model (double Diem, int SoLuot)
+@if (Model.SoLuot > 0)
+{
+  <span class="diem-cua-hang">
+    <span class="text-warning">★</span> <strong>@Model.Diem.ToString("0.0")</strong>/5
+    <span class="text-muted">(@Model.SoLuot đánh giá từ khách đã mua)</span>
+  </span>
+}

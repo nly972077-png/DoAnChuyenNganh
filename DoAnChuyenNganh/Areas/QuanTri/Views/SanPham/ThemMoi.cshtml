@@ -1,0 +1,7 @@
+﻿@model SanPhamFormVM
+@{ ViewData["Title"] = "Thêm sản phẩm"; }
+<h2>Thêm sản phẩm</h2>
+<form method="post" asp-action="ThemMoi" enctype="multipart/form-data" style="max-width:640px">
+  <partial name="_FormSanPham" model="Model" />
+  <button class="btn btn-danger" type="submit">Lưu</button> <a class="btn btn-link" asp-action="DanhSach">Hủy</a>
+</form>

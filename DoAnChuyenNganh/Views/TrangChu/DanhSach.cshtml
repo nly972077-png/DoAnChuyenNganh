@@ -1,0 +1,48 @@
+﻿@model List<SanPham>
+@{
+    ViewData["Title"] = "Trang chủ";
+    var dms = (List<DanhMuc>)ViewBag.DsDanhMuc;
+    var tuKhoa = (string?)ViewBag.TuKhoa;
+    var maDM = (int?)ViewBag.MaDM;
+}
+
+<div class="mb-3">
+    <a class="btn btn-sm @(maDM == null ? "btn-danger" : "btn-outline-danger")"
+       asp-action="DanhSach" asp-route-tuKhoa="@tuKhoa">Tất cả</a>
+    @foreach (var d in dms)
+    {
+        <a class="btn btn-sm @(maDM == d.MaDM ? "btn-danger" : "btn-outline-danger")"
+           asp-action="DanhSach" asp-route-maDM="@d.MaDM" asp-route-tuKhoa="@tuKhoa">@d.TenDM</a>
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(tuKhoa))
+{
+    <p class="text-muted">Kết quả tìm kiếm cho: <strong>@tuKhoa</strong> (@Model.Count sản phẩm)</p>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Không tìm thấy bánh phù hợp.</div>
+}
+
+<div id="menu" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
+    @foreach (var sp in Model)
+    {
+        <div class="col">
+            <a class="text-decoration-none text-dark" asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@sp.MaSP">
+                <div class="card h-100 cake-card">
+                    <div class="cake-img rounded m-3 mb-0" style="height:110px; font-size:48px;">
+                        @if (!string.IsNullOrEmpty(sp.HinhAnh)) { <img src="@sp.HinhAnh" alt="@sp.TenSP" style="height:110px;" class="rounded" /> } else { <span>🎂</span> }
+                    </div>
+                    <div class="card-body">
+                        <small class="text-muted">@sp.DanhMuc.TenDM</small>
+                        <h6 class="card-title mb-1">@sp.TenSP</h6>
+                        <div class="price">@NhanHienThi.Tien(sp.GiaBan)</div>
+                        <span class="btn btn-sm btn-outline-danger mt-2">Xem chi tiết</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>

@@ -1,0 +1,101 @@
+﻿@model BaoCaoVM
+@{
+    ViewData["Title"] = "Thống kê";
+    var labels = System.Text.Json.JsonSerializer.Serialize(Model.CacDong.Select(r => r.Nhan));
+    var banh = System.Text.Json.JsonSerializer.Serialize(Model.CacDong.Select(r => r.TienBanh));
+    var phi = System.Text.Json.JsonSerializer.Serialize(Model.CacDong.Select(r => r.PhiGiao));
+}
+<h2 class="mb-3">Thống kê doanh thu</h2>
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label">Chế độ</label>
+      <select name="cheDo" id="cheDo" class="form-select">
+        <option value="khoang" selected="@(Model.CheDo == "khoang")">Khoảng thời gian</option>
+        <option value="thang" selected="@(Model.CheDo == "thang")">Theo tháng</option>
+        <option value="nam" selected="@(Model.CheDo == "nam")">Theo năm</option>
+      </select>
+    </div>
+    <div class="col-md-2 m-range"><label class="form-label">Từ ngày</label><input type="date" name="tu" value="@Model.Tu.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2 m-range"><label class="form-label">Đến ngày</label><input type="date" name="den" value="@Model.Den.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2 m-month"><label class="form-label">Tháng</label><input type="number" name="thang" min="1" max="12" value="@Model.Thang" class="form-control" /></div>
+    <div class="col-md-2 m-month m-year"><label class="form-label">Năm</label><input type="number" name="nam" min="2000" max="2100" value="@Model.Nam" class="form-control" /></div>
+    <div class="col-md-2 d-flex gap-2">
+      <button class="btn btn-danger" type="submit">Xem</button>
+      <button class="btn btn-success" type="submit" formaction="@Url.Action("XuatExcel", "BaoCao", new { area = "QuanTri" })">Xuất Excel</button>
+    </div>
+  </div>
+</form>
+
+<h5>@Model.TieuDe</h5>
+<p class="text-muted">Chỉ tính đơn <strong>Hoàn thành</strong> và <strong>Đã thanh toán</strong>, nhóm theo thời điểm hoàn thành.</p>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Tiền bánh</div><div class="fs-4 fw-bold">@NhanHienThi.Tien(Model.TongTienBanh)</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Phí giao hàng</div><div class="fs-4 fw-bold">@NhanHienThi.Tien(Model.TongPhiGiao)</div></div></div></div>
+  <div class="col-md-4"><div class="card stat-card"><div class="card-body"><div class="text-muted">Tổng doanh thu</div><div class="fs-4 fw-bold price">@NhanHienThi.Tien(Model.TongDoanhThu)</div></div></div></div>
+</div>
+@if (Model.CacDong.Count == 0)
+{
+    <div class="alert alert-info">Không có doanh thu trong khoảng thời gian này.</div>
+}
+else
+{
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <table class="table table-sm">
+          <thead class="table-light"><tr><th>Thời gian</th><th>Số đơn</th><th>Tiền bánh</th><th>Phí giao</th><th>Tổng</th></tr></thead>
+          @foreach (var r in Model.CacDong)
+          {
+            <tr><td>@r.Nhan</td><td>@r.SoDon</td><td>@NhanHienThi.Tien(r.TienBanh)</td><td>@NhanHienThi.Tien(r.PhiGiao)</td><td>@NhanHienThi.Tien(r.Tong)</td></tr>
+          }
+        </table>
+      </div>
+      <div class="col-lg-5"><canvas id="chart" height="220"></canvas></div>
+    </div>
+}
+
+<h5 class="mt-4">Đơn đã hoàn thành nhưng chưa thu tiền</h5>
+@if (Model.ChuaThuTien.Count == 0)
+{
+    <p class="text-muted">Không có đơn nào.</p>
+}
+else
+{
+    <table class="table table-sm">
+      <thead class="table-light"><tr><th>Mã</th><th>Người nhận</th><th>Hoàn thành lúc</th><th>Tổng tiền</th><th></th></tr></thead>
+      @foreach (var d in Model.ChuaThuTien)
+      {
+        <tr><td>#@d.MaDH</td><td>@d.HoTenNhan (@d.SdtNhan)</td><td>@NhanHienThi.Ngay(d.NgayHoanThanh)</td><td>@NhanHienThi.Tien(d.TongTien)</td>
+            <td><a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@d.MaDH">Cập nhật thanh toán</a></td></tr>
+      }
+    </table>
+}
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    function syncMode() {
+        var m = document.getElementById('cheDo').value;
+        document.querySelectorAll('.m-range').forEach(function (e) { e.style.display = (m === 'khoang') ? '' : 'none'; });
+        document.querySelectorAll('.m-month').forEach(function (e) { if (!e.classList.contains('m-year')) e.style.display = (m === 'thang') ? '' : 'none'; });
+        document.querySelectorAll('.m-year').forEach(function (e) { e.style.display = (m === 'thang' || m === 'nam') ? '' : 'none'; });
+    }
+    document.getElementById('cheDo').addEventListener('change', syncMode);
+    syncMode();
+
+    var cv = document.getElementById('chart');
+    if (cv && window.Chart) {
+        new Chart(cv, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(labels),
+                datasets: [
+                    { label: 'Tiền bánh', data: @Html.Raw(banh), backgroundColor: '#d6336c' },
+                    { label: 'Phí giao hàng', data: @Html.Raw(phi), backgroundColor: '#adb5bd' }
+                ]
+            },
+            options: { scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+        });
+    }
+</script>
+}

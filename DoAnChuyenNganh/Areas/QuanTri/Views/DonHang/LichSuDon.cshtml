@@ -1,0 +1,39 @@
+﻿@using DoAnChuyenNganh.Helpers
+@model DoAnChuyenNganh.Models.DonHang
+
+<div class="card mt-4"><div class="card-body">
+  <h5>Lịch sử trạng thái đơn</h5>
+  <table class="table table-sm">
+    <thead><tr><th>Thời gian</th><th>Từ</th><th>Sang</th><th>Ghi chú</th></tr></thead>
+    @foreach (var ls in Model.LichSus.OrderBy(x => x.ThoiGian))
+    {
+      <tr>
+        <td>@NhanHienThi.Ngay(ls.ThoiGian)</td>
+        <td>@(ls.TrangThaiCu == null ? "—" : NhanHienThi.TrangThaiDH(ls.TrangThaiCu))</td>
+        <td>@NhanHienThi.TrangThaiDH(ls.TrangThaiMoi)</td>
+        <td>@ls.GhiChu</td>
+      </tr>
+    }
+  </table>
+
+  <h5 class="mt-3">Giao dịch thanh toán</h5>
+  @if (!Model.GiaoDichs.Any())
+  {
+    <p class="text-muted mb-0">Chưa có giao dịch.</p>
+  }
+  else
+  {
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Thời gian</th><th>Loại</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+      @foreach (var g in Model.GiaoDichs.OrderBy(x => x.ThoiGian))
+      {
+        <tr>
+          <td>@NhanHienThi.Ngay(g.ThoiGian)</td>
+          <td>@(g.LoaiGiaoDich == "Thu" ? "Thu tiền" : "Hoàn tiền")</td>
+          <td>@NhanHienThi.Tien(g.SoTien)</td>
+          <td>@g.GhiChu</td>
+        </tr>
+      }
+    </table>
+  }
+</div></div>

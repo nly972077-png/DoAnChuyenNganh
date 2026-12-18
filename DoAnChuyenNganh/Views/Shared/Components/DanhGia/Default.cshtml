@@ -1,0 +1,90 @@
+﻿@using DoAnChuyenNganh.Helpers
+@model DoAnChuyenNganh.Models.DanhGiaSanPhamVM
+@functions {
+    static string Sao(int n) => new string('★', n) + new string('☆', 5 - n);
+    static string TenHienThi(string? hoTen)
+    {
+        var t = (hoTen ?? "").Trim();
+        if (t.Length == 0) return "Khách hàng";
+        var p = t.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return p[p.Length - 1];       
+    }
+}
+<div id="danhgia" class="danhgia">
+  @if (Model.SoLuot > 0)
+  {
+    <div class="row g-4 mb-4 align-items-center">
+      <div class="col-md-4 text-center">
+        <div class="display-5 fw-bold">@Model.DiemTrungBinh.ToString("0.0")</div>
+        <div class="text-warning fs-5">@Sao((int)Math.Round(Model.DiemTrungBinh))</div>
+        <div class="text-muted small">@Model.SoLuot đánh giá</div>
+      </div>
+      <div class="col-md-8">
+        @for (var s = 5; s >= 1; s--)
+        {
+          var dem = Model.PhanBo[s];
+          var pt = dem * 100 / Model.SoLuot;
+          <div class="d-flex align-items-center mb-1">
+            <span class="me-2 small" style="width:42px">@s ★</span>
+            <div class="progress flex-grow-1" style="height:8px"><div class="progress-bar bg-warning" style="width:@(pt)%"></div></div>
+            <span class="ms-2 small text-muted" style="width:30px">@dem</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (Model.MaDHDeDanhGia > 0)
+  {
+    <form method="post" asp-controller="DanhGia" asp-action="Gui" class="border rounded p-3 mb-4 bg-white">
+      <h6 class="mb-2">Viết đánh giá của bạn</h6>
+      <input type="hidden" name="maSP" value="@Model.MaSP" />
+      <input type="hidden" name="maDH" value="@Model.MaDHDeDanhGia" />
+      <div class="mb-2">
+        <label class="form-label small">Số sao</label>
+        <select name="soSao" class="form-select form-select-sm" style="max-width:220px">
+          <option value="5">★★★★★ Tuyệt vời</option>
+          <option value="4">★★★★☆ Tốt</option>
+          <option value="3">★★★☆☆ Bình thường</option>
+          <option value="2">★★☆☆☆ Chưa hài lòng</option>
+          <option value="1">★☆☆☆☆ Tệ</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <textarea name="noiDung" class="form-control" rows="3" maxlength="500" placeholder="Chia sẻ về hương vị, độ tươi, cách đóng gói... (không bắt buộc, tối đa 500 ký tự)"></textarea>
+      </div>
+      <button class="btn btn-success btn-sm">Gửi đánh giá</button>
+    </form>
+  }
+  else if (!Model.LaKhachHang)
+  {
+    <div class="alert alert-light border small">Đăng nhập bằng tài khoản khách hàng và nhận bánh để viết đánh giá.</div>
+  }
+  else
+  {
+    <div class="alert alert-light border small">Chỉ khách đã mua và nhận bánh này mới viết được đánh giá.</div>
+  }
+
+  @if (Model.SoLuot == 0)
+  {
+    <div class="text-center text-muted py-4">
+      <div class="fw-semibold text-dark">Chưa có đánh giá nào</div>
+      <div class="small">Hãy là người đầu tiên đánh giá sản phẩm này</div>
+    </div>
+  }
+  @foreach (var d in Model.DanhSach)
+  {
+    <div class="border-top py-3">
+      <div class="d-flex justify-content-between">
+        <div><strong>@TenHienThi(d.TaiKhoan.HoTen)</strong> <span class="badge bg-success ms-1">Đã mua hàng</span></div>
+        <span class="text-muted small">@d.NgayDanhGia.ToString("dd/MM/yyyy")</span>
+      </div>
+      <div class="text-warning">@Sao(d.SoSao)</div>
+      @if (!string.IsNullOrWhiteSpace(d.NoiDung)) { <p class="mb-1">@d.NoiDung</p> }
+      @if (!string.IsNullOrWhiteSpace(d.PhanHoiAdmin))
+      {
+        <div class="bg-light rounded p-2 small mt-2"><strong>Phản hồi từ cửa hàng:</strong> @d.PhanHoiAdmin</div>
+      }
+    </div>
+  }
+</div>

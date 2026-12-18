@@ -1,0 +1,42 @@
+﻿@model ChiTietKhachHangVM
+@{ ViewData["Title"] = "Khách hàng " + Model.KhachHang.HoTen; var k = Model.KhachHang; }
+<a asp-action="DanhSach">← Danh sách khách hàng</a>
+<h2 class="my-3">@k.HoTen <span class="badge @(k.TrangThai == "HoatDong" ? "bg-success" : "bg-danger")">@NhanHienThi.TrangThaiTK(k.TrangThai)</span></h2>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <p class="mb-1"><strong>Email:</strong> @k.Email</p>
+      <p class="mb-1"><strong>SĐT:</strong> @k.SoDienThoai</p>
+      <p class="mb-1"><strong>Địa chỉ:</strong> @k.DiaChi</p>
+      <p class="mb-1"><strong>Ngày tạo:</strong> @NhanHienThi.Ngay(k.NgayTao)</p>
+      <p class="mb-1"><strong>Số đơn đã đặt:</strong> @Model.SoDon &nbsp; <strong>Số đơn bị hủy:</strong> <span class="text-danger">@Model.SoDonHuy</span></p>
+      @if (k.TrangThai == "BiKhoa") { <p class="mb-0 text-danger"><strong>Bị khóa lúc:</strong> @NhanHienThi.Ngay(k.NgayKhoa) – Lý do: @k.LyDoKhoa</p> }
+    </div></div>
+    @if (k.TrangThai == "HoatDong")
+    {
+      <div class="card"><div class="card-body">
+        <h5>Khóa tài khoản</h5>
+        <form method="post" asp-action="Khoa" asp-route-id="@k.MaTK" onsubmit="return confirm('Khóa tài khoản này?');">
+          <input type="text" name="lyDo" class="form-control mb-2" maxlength="255" placeholder="Lý do khóa (bắt buộc)" required />
+          <button class="btn btn-danger" type="submit">Khóa tài khoản</button>
+        </form>
+      </div></div>
+    }
+    else
+    {
+      <form method="post" asp-action="MoKhoa" asp-route-id="@k.MaTK"><button class="btn btn-success" type="submit">Mở khóa tài khoản</button></form>
+    }
+  </div>
+  <div class="col-lg-7">
+    <h5>Lịch sử đơn hàng</h5>
+    <table class="table table-sm">
+      <thead class="table-light"><tr><th>Mã</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+      @foreach (var d in Model.DonHang)
+      {
+        <tr><td>#@d.MaDH</td><td>@NhanHienThi.Ngay(d.NgayDat)</td><td>@NhanHienThi.Tien(d.TongTien)</td>
+            <td><span class="badge @NhanHienThi.MauTrangThaiDH(d.TrangThaiDH)">@NhanHienThi.TrangThaiDH(d.TrangThaiDH)</span></td>
+            <td><a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@d.MaDH">Xem</a></td></tr>
+      }
+    </table>
+  </div>
+</div>

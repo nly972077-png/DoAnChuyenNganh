@@ -1,0 +1,26 @@
+﻿@model List<DoAnChuyenNganh.Models.CauHinh>
+@{
+    ViewData["Title"] = "Cấu hình cửa hàng";
+}
+<h3 class="mb-3">Cấu hình cửa hàng</h3>
+<p class="text-muted">Các tham số này được áp dụng ngay cho các đơn đặt sau khi lưu. Mỗi lần sửa đều được ghi vào nhật ký hệ thống.</p>
+<table class="table align-middle">
+  <thead><tr><th>Tham số</th><th>Ý nghĩa</th><th style="width:260px">Giá trị</th><th>Sửa lần cuối</th></tr></thead>
+  <tbody>
+    @foreach (var c in Model)
+    {
+      <tr>
+        <td><strong>@c.Khoa</strong></td>
+        <td>@c.MoTa</td>
+        <td>
+          <form method="post" asp-area="QuanTri" asp-controller="CauHinh" asp-action="Luu" class="d-flex gap-2">
+            <input type="hidden" name="khoa" value="@c.Khoa" />
+            <input type="text" name="giaTri" value="@c.GiaTri" class="form-control form-control-sm" maxlength="20" />
+            <button class="btn btn-sm btn-primary">Lưu</button>
+          </form>
+        </td>
+        <td>@c.NgayCapNhat.ToString("dd/MM/yyyy HH:mm")</td>
+      </tr>
+    }
+  </tbody>
+</table>

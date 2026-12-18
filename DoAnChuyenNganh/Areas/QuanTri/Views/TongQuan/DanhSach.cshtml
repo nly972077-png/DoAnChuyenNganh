@@ -1,0 +1,21 @@
+﻿@model TongQuanVM
+@{ ViewData["Title"] = "Dashboard"; }
+<h2 class="mb-4">Tổng quan</h2>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Đơn chờ xác nhận</div><div class="fs-2 fw-bold">@Model.ChoXacNhan</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Đơn đang làm bánh</div><div class="fs-2 fw-bold">@Model.DangLamBanh</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Đơn cần giao hôm nay</div><div class="fs-2 fw-bold">@Model.CanGiaoHomNay</div></div></div></div>
+  <div class="col-md-3"><div class="card stat-card"><div class="card-body"><div class="text-muted">Doanh thu tháng này</div><div class="fs-4 fw-bold price">@NhanHienThi.Tien(Model.DoanhThuThang)</div></div></div></div>
+</div>
+<h5>5 đơn hàng mới nhất</h5>
+<table class="table table-hover align-middle">
+  <thead class="table-light"><tr><th>Mã</th><th>Người nhận</th><th>Giờ nhận bánh</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+  @foreach (var d in Model.DonMoiNhat)
+  {
+    <tr>
+      <td>#@d.MaDH</td><td>@d.HoTenNhan (@d.SdtNhan)</td><td>@NhanHienThi.Ngay(d.ThoiGianNhan)</td><td>@NhanHienThi.Tien(d.TongTien)</td>
+      <td><span class="badge @NhanHienThi.MauTrangThaiDH(d.TrangThaiDH)">@NhanHienThi.TrangThaiDH(d.TrangThaiDH)</span></td>
+      <td><a class="btn btn-sm btn-outline-primary" asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@d.MaDH">Xử lý</a></td>
+    </tr>
+  }
+</table>

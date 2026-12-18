@@ -1,0 +1,20 @@
+﻿@model DangKyVM
+@{ ViewData["Title"] = "Đăng ký"; }
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card"><div class="card-body">
+      <h3 class="mb-3">Đăng ký tài khoản</h3>
+      <form method="post" asp-action="DangKy">
+        <div class="mb-3"><label class="form-label">Họ tên</label><input asp-for="HoTen" class="form-control" /><span asp-validation-for="HoTen" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Số điện thoại</label><input asp-for="SoDienThoai" class="form-control" /><span asp-validation-for="SoDienThoai" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Email</label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Địa chỉ</label><input asp-for="DiaChi" class="form-control" /><span asp-validation-for="DiaChi" class="text-danger"></span></div>
+        <div class="row">
+          <div class="col-md-6 mb-3"><label class="form-label">Mật khẩu</label><input asp-for="MatKhau" type="password" class="form-control" /><span asp-validation-for="MatKhau" class="text-danger"></span></div>
+          <div class="col-md-6 mb-3"><label class="form-label">Xác nhận mật khẩu</label><input asp-for="XacNhanMatKhau" type="password" class="form-control" /><span asp-validation-for="XacNhanMatKhau" class="text-danger"></span></div>
+        </div>
+        <button class="btn btn-danger w-100" type="submit">Đăng ký</button>
+      </form>
+    </div></div>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+﻿@model DanhMuc
+@{ ViewData["Title"] = "Thêm danh mục"; }
+<h2>Thêm danh mục</h2>
+<form method="post" asp-action="ThemMoi" style="max-width:480px">
+  <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+  <div class="mb-3"><label class="form-label">Tên danh mục</label><input name="tenDM" value="@Model.TenDM" class="form-control" maxlength="100" required /></div>
+  <button class="btn btn-danger" type="submit">Lưu</button> <a class="btn btn-link" asp-action="DanhSach">Hủy</a>
+</form>

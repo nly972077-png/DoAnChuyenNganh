@@ -1,0 +1,105 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Text.Json
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var soLuongGio = 0;
+    var gioJson = HttpContextAccessor.HttpContext?.Session.GetString("GioHang");
+    if (!string.IsNullOrEmpty(gioJson))
+    {
+        try
+        {
+            var ds = JsonSerializer.Deserialize<List<dynamic>>(gioJson);
+            if (ds != null) { soLuongGio = ds.Count; }
+        }
+        catch { }
+    }
+    var daDangNhap = User?.Identity != null && User.Identity.IsAuthenticated;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Tiệm Bánh Ngọt</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/DoAnChuyenNganh.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark shop-nav mb-3">
+            <div class="container">
+                <a class="navbar-brand fw-bold" asp-controller="TrangChu" asp-action="DanhSach">🎂 Tiệm Bánh Ngọt</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="TrangChu" asp-action="DanhSach">Trang chủ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="TrangChu" asp-action="DanhSach" asp-fragment="menu">Menu bánh</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="TrangChu" asp-action="DanhSach" asp-fragment="gioi-thieu">Giới thiệu</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="TrangChu" asp-action="DanhSach" asp-fragment="huong-dan">Hướng dẫn đặt bánh</a>
+                        </li>
+                    </ul>
+
+                    <form class="d-flex me-3 my-2 my-lg-0" method="get" asp-controller="TrangChu" asp-action="DanhSach">
+                        <input class="form-control form-control-sm me-1" type="search" name="tuKhoa"
+                               value="@ViewBag.TuKhoa" placeholder="Tìm bánh theo tên..." />
+                        <button class="btn btn-sm btn-light text-danger fw-semibold" type="submit">Tìm</button>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <a class="btn btn-sm btn-outline-light" asp-controller="GioHang" asp-action="Index">
+                            🛒 Giỏ hàng <span class="badge bg-warning text-dark">@soLuongGio</span>
+                        </a>
+
+                        @if (daDangNhap)
+                        {
+                            @if (User!.IsInRole("Admin"))
+                            {
+                                <a class="btn btn-sm btn-light text-danger fw-semibold" asp-controller="Admin" asp-action="Index">Quản trị</a>
+                            }
+                            else
+                            {
+                                <a class="btn btn-sm btn-light text-danger fw-semibold" asp-controller="DonHang" asp-action="CuaToi">Đơn của tôi</a>
+                            }
+                            <a class="btn btn-sm btn-outline-light" asp-controller="TaiKhoan" asp-action="HoSo">@User!.Identity!.Name</a>
+                            <a class="btn btn-sm btn-outline-light" asp-controller="TaiKhoan" asp-action="DangXuat">Đăng xuất</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-light text-danger fw-semibold" asp-controller="TaiKhoan" asp-action="DangNhap">Đăng nhập</a>
+                            <a class="btn btn-sm btn-outline-light" asp-controller="TaiKhoan" asp-action="DangKy">Đăng ký</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top py-3 text-muted bg-white mt-4">
+        <div class="container d-flex justify-content-between small">
+            <span>&copy; 2026 - Tiệm Bánh Ngọt (DoAnChuyenNganh)</span>
+            <span>Đặt bánh trước tối thiểu 4 giờ (08:00 - 21:00)</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

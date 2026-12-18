@@ -1,0 +1,15 @@
+﻿@model DoiMatKhauVM
+@{ ViewData["Title"] = "Đổi mật khẩu"; }
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card"><div class="card-body">
+      <h3 class="mb-3">Đổi mật khẩu</h3>
+      <form method="post" asp-action="DoiMatKhau">
+        <div class="mb-3"><label class="form-label">Mật khẩu cũ</label><input asp-for="MatKhauCu" type="password" class="form-control" /><span asp-validation-for="MatKhauCu" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input asp-for="MatKhauMoi" type="password" class="form-control" /><span asp-validation-for="MatKhauMoi" class="text-danger"></span></div>
+        <div class="mb-3"><label class="form-label">Xác nhận mật khẩu mới</label><input asp-for="XacNhan" type="password" class="form-control" /><span asp-validation-for="XacNhan" class="text-danger"></span></div>
+        <button class="btn btn-danger" type="submit">Đổi mật khẩu</button>
+      </form>
+    </div></div>
+  </div>
+</div>
